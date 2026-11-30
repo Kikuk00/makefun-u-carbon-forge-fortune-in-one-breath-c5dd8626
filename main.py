@@ -24,6 +24,7 @@ def _closing() -> str:
 
 
 def _sentence() -> str:
+    # Assembles the 61-character line: subject + pivot + closing.
     pieces = (_subject(), _pivot(), _closing())
     return " ".join(pieces)
 
