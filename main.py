@@ -1,33 +1,40 @@
-"""Fortune in One Breath -- emit the one-line entry.
+"""Fortune in One Breath -- one-line entry, second revision.
 
-Rebuilt from scratch: the sentence is assembled from short phrases
-instead of stored whole, so the wording lives in the pieces.
-Standard library only, Python 3.13, fully deterministic.
+The sentence is pieced together from a subject clause, a pivot, and a
+closing clause, each produced by its own helper and joined with a
+single space. Deterministic, standard library only.
 """
 
 import os
+import pathlib
 
 
-def build_sentence() -> str:
-    phrases = [
-        "The notification",
-        "can wait;",
-        "the moment in front of you",
-        "cannot.",
-    ]
-    return " ".join(phrases)
+def _subject() -> str:
+    return "The notification"
 
 
-def emit() -> None:
-    folder = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(folder, exist_ok=True)
-    sentence = build_sentence()
-    if not 1 <= len(sentence) <= 80:
-        raise ValueError("entry must be 1-80 characters, got %d" % len(sentence))
-    target = os.path.join(folder, "entry.txt")
-    with open(target, "w", encoding="utf-8", newline="") as handle:
-        handle.write(sentence)
+def _pivot() -> str:
+    return "can wait;"
+
+
+def _closing() -> str:
+    head = "the moment"
+    tail = "in front of you cannot."
+    return head + " " + tail
+
+
+def _sentence() -> str:
+    pieces = (_subject(), _pivot(), _closing())
+    return " ".join(pieces)
+
+
+def main() -> None:
+    out_dir = pathlib.Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    line = _sentence()
+    assert 1 <= len(line) <= 80, "entry length out of range: %d" % len(line)
+    (out_dir / "entry.txt").write_text(line, encoding="utf-8", newline="")
 
 
 if __name__ == "__main__":
-    emit()
+    main()
